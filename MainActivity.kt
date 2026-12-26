@@ -501,7 +501,7 @@ fun PurpleMusicApp(player: MediaController?) {
                 TextButton(onClick={artworkPicker.launch("image/*")}) { Icon(Icons.Default.Image,null); Text("Выбрать обложку с телефона") }
             }
         },
-        confirmButton={TextButton(onClick={saveTrackEdit}) { Text("Сохранить") }},
+        confirmButton={TextButton(onClick={ saveTrackEdit() }) { Text("Сохранить") }},
         dismissButton={TextButton(onClick={editTrack=null}) { Text("Отмена") }}
     )
 
