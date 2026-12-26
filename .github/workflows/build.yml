@@ -1,0 +1,73 @@
+name: Build Purple Cat Music APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android project
+        run: |
+          mkdir -p app/src/main/java/com/purplemusic/app
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+
+          cp MainActivity.kt app/src/main/java/com/purplemusic/app/
+          cp PlaybackService.kt app/src/main/java/com/purplemusic/app/
+          cp build.gradle.kts app/build.gradle.kts
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp styles.xml app/src/main/res/values/
+          cp ic_purple_music.xml app/src/main/res/drawable/
+
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+          }
+          EOF
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/purplemusic/app/MainActivity.kt")
+          s = p.read_text()
+          if "import kotlinx.coroutines.withContext" not in s:
+              s = s.replace(
+                  "package com.purplemusic.app",
+                  "package com.purplemusic.app\n\nimport kotlinx.coroutines.withContext",
+                  1
+              )
+          p.write_text(s)
+          PY
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PurpleMusic-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
