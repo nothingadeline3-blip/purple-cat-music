@@ -310,9 +310,9 @@ fun PurpleMusicApp(player: MediaController?) {
     val visible = when(tab) {
         "Моё" -> library.filter { favorites.contains(it.id) }
         else -> when(sort) {
-            "По альбомам" -> library.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy { it.title })
-            "По авторам" -> library.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.artist }.thenBy { it.title })
-            "По названию" -> library.sortedBy { it.title.lowercase() }
+"По альбомам" -> library.sortedWith(compareBy<Track, String>(String.CASE_INSENSITIVE_ORDER) { it.album }.thenBy { it.title })
+"По авторам" -> library.sortedWith(compareBy<Track, String>(String.CASE_INSENSITIVE_ORDER) { it.artist }.thenBy { it.title })
+"По названию" -> library.sortedBy { it.title.lowercase() }
             else -> library.sortedByDescending { it.dateAdded }
         }
     }
